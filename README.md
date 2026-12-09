@@ -1,3 +1,20 @@
+# Mathematics in Lean — Solutions
+
+In this repository I am working through the exercises of
+[*Mathematics in Lean*](https://leanprover-community.github.io/mathematics_in_lean/)
+and **explaining the solutions in detail**. For each exercise I write the Lean proof
+together with comments that walk through the reasoning step by step: what the goal is,
+which tactics and Mathlib lemmas are used, and why they work.
+
+My solutions live in the `MIL/` folder, chapter by chapter
+(for example `MIL/C02_Basics/S01_Calculating.lean`).
+
+This repository is based on the original
+[leanprover-community/mathematics_in_lean](https://github.com/leanprover-community/mathematics_in_lean)
+(Apache 2.0 license). The original README follows below.
+
+---
+
 # Mathematics in Lean
 
 This tutorial depends on Lean 4, VS Code, and Mathlib.

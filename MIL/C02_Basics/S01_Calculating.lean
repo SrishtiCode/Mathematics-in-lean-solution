@@ -7,21 +7,38 @@ example (a b c : ℝ) : a * b * c = b * (a * c) := by
   rw [mul_assoc b a c]
 
 -- Try these.
+-- My reasoning:
+-- (c * b) * a
+-- = (b * c) * a     by commutativity
+-- = b * (c * a)     by associativity
+-- = b * (a * c)     by commutativity
 example (a b c : ℝ) : c * b * a = b * (a * c) := by
-  sorry
+  rw[mul_comm c b]
+  rw[mul_assoc b c a]
+  rw[mul_comm c a]
 
+-- First solution I thought was
+/-
+  rw[mul_assoc a b c] but this line is wrong because it is a * (b * c) not (a * b) * c so we will use this symbol ← which means reading the expression from right to left
+  rw[mul_comm a b]
+  rw[mul_assoc b a c]
+  so it will be like a * (b * c) -> (a * b) * c -> (b * a) * c -> b * (a * c)
+-/
 example (a b c : ℝ) : a * (b * c) = b * (a * c) := by
-  sorry
+  rw[← mul_assoc a b c]
+  rw[mul_comm a b]
+  rw[mul_assoc b a c]
 
 -- An example.
 example (a b c : ℝ) : a * b * c = b * c * a := by
-  rw [mul_assoc]
-  rw [mul_comm]
+  rw [mul_assoc] -- will change (a * b) * c -> a * (b * c)
+  rw [mul_comm] -- will change a * (b * c) -> (b * c) * a
 
 /- Try doing the first of these without providing any arguments at all,
    and the second with only one argument. -/
 example (a b c : ℝ) : a * (b * c) = b * (c * a) := by
-  sorry
+  rw [mul_comm] -- (b * c) * a
+  rw [mul_assoc] -- b * (c * a)
 
 example (a b c : ℝ) : a * (b * c) = b * (a * c) := by
   sorry
