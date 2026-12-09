@@ -41,54 +41,84 @@ example (a b c : ℝ) : a * (b * c) = b * (c * a) := by
   rw [mul_assoc] -- b * (c * a)
 
 example (a b c : ℝ) : a * (b * c) = b * (a * c) := by
-  sorry
+  rw [← mul_assoc] -- (a * b) * c
+  rw [mul_comm a] -- (b * a) * c
+  rw [mul_assoc] -- b * (a * c)
 
 -- Using facts from the local context.
 example (a b c d e f : ℝ) (h : a * b = c * d) (h' : e = f) : a * (b * e) = c * (d * f) := by
-  rw [h']
-  rw [← mul_assoc]
-  rw [h]
-  rw [mul_assoc]
+  rw [h'] -- a * (b * f)
+  rw [← mul_assoc] -- (a * b) * f
+  rw [h] -- (c * d) * f
+  rw [mul_assoc] -- c * (d * f)
 
 example (a b c d e f : ℝ) (h : b * c = e * f) : a * b * c * d = a * e * f * d := by
-  sorry
+-- Lean parse a * b * c * d as ((a * b) * c) * d
+  rw [mul_assoc a b c] -- (a * (b * c) * d)
+  rw [h] -- (a * (e * f) * d)
+  rw [mul_assoc a e f] -- ((a * e) * f) * d) -> a * e * f * d
 
 example (a b c d : ℝ) (hyp : c = b * a - d) (hyp' : d = a * b) : c = 0 := by
-  sorry
+  rw [hyp] -- (b * a) - d
+  rw [hyp'] -- (b * a) - (a * b)
+  rw [mul_comm] -- (a * b) - (a * b)
+  rw [sub_self] -- 0 , sub_self is a theorem you will see below that a - a = 0
 
 example (a b c d e f : ℝ) (h : a * b = c * d) (h' : e = f) : a * (b * e) = c * (d * f) := by
   rw [h', ← mul_assoc, h, mul_assoc]
 
-section
+section -- opening a temporary scope
 
-variable (a b c d e f : ℝ)
+variable (a b c d e f : ℝ) -- where it is defining these variables as real numbers
 
 example (h : a * b = c * d) (h' : e = f) : a * (b * e) = c * (d * f) := by
   rw [h', ← mul_assoc, h, mul_assoc]
 
-end
+end -- closing the section with the variable scope here
 
 section
 variable (a b c : ℝ)
 
-#check a
-#check a + b
-#check (a : ℝ)
-#check mul_comm a b
+#check a -- a : ℝ
+#check a + b -- a + b : ℝ
+#check (a : ℝ) -- a : ℝ
+#check mul_comm a b -- mul_comm a b : a * b = b * a
 #check (mul_comm a b : a * b = b * a)
-#check mul_assoc c a b
-#check mul_comm a
-#check mul_comm
+#check mul_assoc c a b -- mul_assoc c a b : c * b * a = c * (a * b)
+#check mul_comm a -- mul_comm a : ∀ (b : ℝ), a * b = b * a
+#check mul_comm -- mul_comm.{u_1} {G : Type u_1} [CommMagma G] (a b : G) : a * b = b * a
 
 end
 
 section
 variable (a b : ℝ)
 
+#check mul_add -- a * (b + c) = a * b + a * c
+#check add_mul -- (a + b) * c = a * c + b * c
+#check add_assoc -- a + b + c = a + (b + c)
+#check two_mul -- 2 * n = n + n
 example : (a + b) * (a + b) = a * a + 2 * (a * b) + b * b := by
   rw [mul_add, add_mul, add_mul]
+  -- mul_add -> (a + b) * a + (a + b) * b
+  -- add_mul -> a * a + b * a + (a + b) * b
+  -- add_mul -> a * a + b * a + (a * b + b * b)
   rw [← add_assoc, add_assoc (a * a)]
+  -- ← add_assoc -> (a * a + b * a) + a * b + b * b
+  -- add_assoc (a * a) -> a * a + (b * a + a * b + b * b)
   rw [mul_comm b a, ← two_mul]
+  -- mul_comm b a -> a * a + (a * b + a * b + b * b)
+  -- ← two_mul -> a * a + 2 * (a * b) + b * b
+
+-- so as I was writing it in comment it find a way to write it in lean
+-- This helps in solving it mathematically first and then write in lean
+example : (a + b) * (a + b) = a * a + 2 * (a * b) + b * b :=
+  calc
+    (a + b) * (a + b) = a * a + b * a + (a * b + b * b) := by
+      rw [mul_add, add_mul, add_mul]
+    _ = a * a + (b * a + a * b) + b * b := by -- is result given by rw [← add_assoc, add_assoc (a * a)]
+      rw [← add_assoc, add_assoc (a * a)]
+    _ = a * a + 2 * (a * b) + b * b := by -- is result given by rw [mul_comm b a, ← two_mul]
+      rw [mul_comm b a, ← two_mul]
 
 example : (a + b) * (a + b) = a * a + 2 * (a * b) + b * b :=
   calc
@@ -99,15 +129,6 @@ example : (a + b) * (a + b) = a * a + 2 * (a * b) + b * b :=
     _ = a * a + 2 * (a * b) + b * b := by
       rw [mul_comm b a, ← two_mul]
 
-example : (a + b) * (a + b) = a * a + 2 * (a * b) + b * b :=
-  calc
-    (a + b) * (a + b) = a * a + b * a + (a * b + b * b) := by
-      sorry
-    _ = a * a + (b * a + a * b) + b * b := by
-      sorry
-    _ = a * a + 2 * (a * b) + b * b := by
-      sorry
-
 end
 
 -- Try these. For the second, use the theorems listed underneath.
@@ -115,12 +136,26 @@ section
 variable (a b c d : ℝ)
 
 example : (a + b) * (c + d) = a * c + a * d + b * c + b * d := by
-  sorry
+  rw [add_mul] -- a * (c + d) + b * (c + d)
+  rw [mul_add] -- a * c + a * d + b * (c + d)
+  rw [mul_add] -- a * c + a * d + (b * c + b * d)
+  rw [← add_assoc] -- a * c + a * d + b * c + b * d
 -- EXAMPLES.
 
 example (a b : ℝ) : (a + b) * (a - b) = a ^ 2 - b ^ 2 := by
-  sorry
+  rw [add_mul]
+  rw [mul_sub]
+  rw [mul_sub]
+  rw [add_sub]
+  rw [mul_comm b a]
+  rw [← pow_two]
+  rw [← pow_two]
+  rw [sub_add]
+  rw [sub_self]
+  rw [sub_zero]
 
+#check add_sub
+#check sub_add
 #check pow_two a
 #check mul_sub a b c
 #check add_mul a b c
