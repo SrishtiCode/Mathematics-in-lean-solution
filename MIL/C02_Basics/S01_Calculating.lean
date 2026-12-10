@@ -143,16 +143,16 @@ example : (a + b) * (c + d) = a * c + a * d + b * c + b * d := by
 -- EXAMPLES.
 
 example (a b : ℝ) : (a + b) * (a - b) = a ^ 2 - b ^ 2 := by
-  rw [add_mul]
-  rw [mul_sub]
-  rw [mul_sub]
-  rw [add_sub]
-  rw [mul_comm b a]
-  rw [← pow_two]
-  rw [← pow_two]
-  rw [sub_add]
-  rw [sub_self]
-  rw [sub_zero]
+  rw [add_mul] -- a * (a - b) + b * (a - b)
+  rw [mul_sub] -- a * a - a * b + b * (a - b)
+  rw [mul_sub] -- a * a - a * b + (b * a - b * b)
+  rw [add_sub] -- a * a - a * b + b * a - b * b
+  rw [mul_comm b a] -- a * a - a * b + a * b - b * b
+  rw [← pow_two] -- a ^ 2 - a * b + a * b - b * b
+  rw [← pow_two] -- a ^ 2 - a * b + a * b - b ^ 2
+  rw [sub_add] -- a ^ 2 - (a * b - a * b) - b ^ 2
+  rw [sub_self] -- a ^ 2 - 0 - b ^ 2
+  rw [sub_zero] -- a ^ 2 - b ^ 2
 
 #check add_sub
 #check sub_add
@@ -171,12 +171,19 @@ section
 variable (a b c d : ℝ)
 
 example (hyp : c = d * a + b) (hyp' : b = a * d) : c = 2 * a * d := by
-  rw [hyp'] at hyp
-  rw [mul_comm d a] at hyp
-  rw [← two_mul (a * d)] at hyp
-  rw [← mul_assoc 2 a d] at hyp
-  exact hyp
+  rw [hyp'] at hyp -- at tell where to apply tactic so c -> d * a + a * d
+  rw [mul_comm d a] at hyp -- a * d + a * d it updated the hyp
+  rw [← two_mul (a * d)] at hyp -- 2 * (a * d)
+  rw [← mul_assoc 2 a d] at hyp -- 2 * a * d
+  exact hyp -- hyp is exactly what is asked to prove
 
+/-
+ring is a tactic: an automatic proof tool from Mathlib. It proves any equation that holds just by the algebra rules of a commutative ring:
+addition and multiplication can be done in any order (commutativity)
+brackets can be regrouped (associativity)
+multiplication spreads over addition (distributivity)
+the special numbers 0 and 1 behave as usual
+-/
 example : c * b * a = b * (a * c) := by
   ring
 
